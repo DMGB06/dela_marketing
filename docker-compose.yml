@@ -1,0 +1,10 @@
+services:
+  dela:
+    image: dela-pronostico:v3
+    build: .
+    container_name: dela
+    ports:
+      - "8501:8501"
+    volumes:
+      - ./datos:/app/datos:ro
+    restart: unless-stopped
