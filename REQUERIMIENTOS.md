@@ -1,58 +1,65 @@
-# Requerimientos del sistema de pronóstico de ventas DELA
+# Requerimientos del sistema según la tesis final
 
-Estado: **Hecho** = está en el código y probado. **Pendiente** = falta construirlo o confirmarlo con DELA.
+Fuente: `Marketing_DELA_final.docx` ("Pronóstico de la producción de lácteos para la planificación de marketing en DELA Cañete 2026"). Este archivo manda sobre `MVP_Sistema_DELA_v2.docx`, que quedó desactualizado.
 
-Este archivo manda sobre `MVP_Sistema_DELA_v2.docx`, que quedó desactualizado: habla de producción y de duplicados por mes.
+Estado: **Hecho** = está en el código y probado. **Pendiente** = falta un dato o una decisión de DELA. **Fuera del sistema** = parte del documento o del trabajo de campo.
 
-## A. Núcleo del sistema (documento v2)
+## A. Datos (1.5, 4.2, 4.4)
+
+| ID | Requerimiento | Sección | Estado |
+|----|---------------|---------|--------|
+| R1 | Registros de producción 2025-2026 por línea (Excel o CSV: fecha, producto, cantidad, unidad), agregados por mes cerrado | 1.5, 4.2 | Hecho. Con datos de ejemplo hasta que DELA entregue los reales |
+| R2 | Excluir y listar registros con fecha, cantidad o producto inválidos | 4.2 | Hecho |
+| R3 | Marcar duplicados (mismo producto y fecha) para confirmarlos con la fuente | 4.4 | Hecho (bloquea la carga y lista las filas) |
+| R4 | Homologar unidades: g a kg y ml a l; unidades incompatibles quedan separadas | 4.4 | Hecho |
+| R5 | Un mes ausente es dato faltante, nunca cero; se informan los meses sin datos | 4.4 | Hecho |
+| R6 | Solo meses cerrados: último mes del archivo sin pasar del mes anterior al actual | 1.5 | Hecho |
+
+## B. Análisis descriptivo (OE1, HE1, 4.4)
+
+| ID | Requerimiento | Sección | Estado |
+|----|---------------|---------|--------|
+| R7 | Gráfico de cada serie con los meses de verano marcados | 4.4 | Hecho |
+| R8 | Promedio de verano (dic-mar) e invierno (jun-sep), meses de cada uno y variación % = 100 × (verano − invierno) / invierno | 4.4 | Hecho |
+| R9 | HE1: helado con mayor producción media en verano | 3.1 | Hecho (se informa "Se cumple", "No se cumple" o "No aplica") |
+
+## C. Pronóstico y validación (OE2, HE2, 4.5)
+
+| ID | Requerimiento | Sección | Estado |
+|----|---------------|---------|--------|
+| R10 | Random Forest por línea: 200 árboles, profundidad 3, mínimo 2 por hoja, semilla 42 | 4.5 | Hecho |
+| R11 | Variables: mes cíclico (seno y coseno), mes anterior y media de los 3 meses previos | 4.5 | Hecho |
+| R12 | Método ingenuo estacional (mismo mes del año anterior) | 4.5 | Hecho |
+| R13 | Prueba: hasta 4 últimos meses elegibles, mínimo 3; 12 meses previos y 8 filas de entrenamiento; cierre mensual simulado | 4.5 | Hecho |
+| R14 | MAE por método, diferencia (estacional − Random Forest), errores por mes y unidad | 4.5 | Hecho |
+| R15 | Elegir el método con menor MAE por línea; en empate, estacional; mejora de un solo mes marcada como frágil | 4.5 | Hecho |
+| R16 | HE2: Random Forest gana en al menos 3 de las 5 líneas; inconclusa si alguna no es evaluable | 3.1 | Hecho |
+| R17 | Ficha de validación de pronósticos (Anexo C) descargable en CSV | Anexo C | Hecho |
+
+## D. Regla comercial (OE3, 5.2)
+
+| ID | Requerimiento | Sección | Estado |
+|----|---------------|---------|--------|
+| R18 | Línea candidata si el pronóstico iguala o supera el promedio de sus 3 meses cerrados anteriores | 5.2 | Hecho |
+| R19 | Cupo = stock vendible + ingresos liberados − pedidos comprometidos − reserva, con tope en la capacidad | 5.2 | Hecho (cálculo en pantalla, no se guarda) |
+| R20 | MAE mensual acumulado para revisar el método elegido | Tabla 6 | Hecho (se recalcula al cargar datos nuevos) |
+
+## E. Entrega
 
 | ID | Requerimiento | Estado |
 |----|---------------|--------|
-| R1 | Subir un archivo Excel (cualquier formato) o CSV con historial 2025-2026 | Hecho |
-| R2 | Columnas obligatorias: fecha, producto, cantidad, unidad | Hecho. Falta confirmar que el archivo de DELA usa esos nombres |
-| R3 | Excluir filas con fecha inválida, cantidad vacía o negativa, y mostrar cuáles con su número de fila | Hecho. Probado en pantalla |
-| R4 | Ventas diarias o mensuales: se suman por mes. Bloquear la carga si dos filas tienen el mismo producto y la misma fecha, y listarlas | Hecho. Probado en pantalla |
-| R5 | Si un producto tiene más de una unidad, pedir cuál usar (sin convertir) | Hecho |
-| R6 | Mostrar historial mensual por producto en gráfico (meses en español) y marcar meses sin datos | Hecho |
-| R7 | Un mes sin filas se trata como sin datos, no como cero | Hecho. Falta confirmar con DELA |
-| R8 | Pronosticar el próximo mes con método estacional (mismo mes del año anterior) | Hecho. Mínimo 12 meses con datos |
-| R9 | Pronosticar el próximo mes con Random Forest, un modelo por producto | Hecho |
-| R10 | Comparar ambos métodos con MAE sobre los últimos 4 meses de prueba | Hecho. Mínimo 18 meses con datos |
-| R11 | En la prueba, el Random Forest solo usa datos anteriores a cada mes evaluado | Hecho |
-| R12 | Recomendar el método con menor MAE; si la diferencia es menor al 1 %, usar el estacional | Hecho |
-| R13 | Sugerir una acción: más de 20 % arriba del promedio de 12 meses, evaluar promoción; más de 20 % abajo, revisar oferta | Hecho. Falta confirmar el 20 % con DELA |
-| R14 | Verificar el stock de forma manual (el sistema no registra stock) | Hecho (es un paso manual) |
-| R15 | Sin inicio de sesión, cualquier usuario | Hecho |
-| R16 | No guardar archivos cargados | Hecho |
-| R17 | Ejecutar en local con Docker | Hecho |
-| R29 | Último mes completo: el último mes del archivo, sin pasar del mes anterior al actual | Hecho |
-| R30 | Cantidades con separador de miles ("1.200,5" o "1,200.5") se leen bien | Hecho. Probado en pantalla |
+| R21 | Abrir con datos ya cargados, sin aviso en pantalla | Hecho |
+| R22 | Imagen Docker con usuario sin privilegios y chequeo de salud, entregada como `dela-pronostico_v4.tar` | Hecho |
+| R23 | Hostear el sistema | Pendiente. Fase siguiente |
 
-## B. Estrategias de promoción (tesis, objetivo específico 3)
+## F. Fuera del sistema
 
-| ID | Requerimiento | Estado |
-|----|---------------|--------|
-| R18 | Fichas con producto, mes y acción para los 4 meses de prueba y el mes siguiente | Hecho |
-| R19 | Lista fija de acciones: **promoción de temporada** (pronóstico 20 % o más arriba del promedio), **revisar oferta** (20 % o más abajo), **sin acción especial** (en otro caso) | Hecho con valores propuestos. Falta validar con DELA |
-| R20 | Plazo: promoción de temporada, empezar 2 semanas antes del mes. Revisar oferta, revisar el plan de producción 4 semanas antes | Hecho con valores propuestos. Falta validar con DELA |
-| R21 | Indicador: cumplimiento = ventas reales del mes / pronóstico. Meta propuesta: entre 90 % y 110 % | Hecho con meta propuesta. Falta validar con DELA |
-| R22 | El indicador usa ventas reales, que son los datos que tiene DELA | Hecho |
-| R27 | Resumen de todos los productos: pronóstico, método, acción y plazo del próximo mes | Hecho |
+- FODA y comparación con Gloria, Laive y productores artesanales (5.1).
+- Acciones de las 4P con responsables, momentos e indicadores (5.2, Tabla 5).
+- Entrevista semiestructurada y fichas de extracción y observación competitiva (4.3, Anexos B y C).
+- Indicadores del piloto: tasa de atención, merma, conversión de reservas y margen (5.3, Tabla 6). Necesitan registros del piloto.
 
-## C. Despliegue y entrega
+## G. Pendientes de DELA
 
-| ID | Requerimiento | Estado |
-|----|---------------|--------|
-| R23 | Abrir la app con datos ya cargados, sin subir nada | Hecho con datos ficticios (con aviso en pantalla). Cambiar por el archivo real de DELA cuando exista |
-| R24 | Compartir la imagen Docker como archivo `dela-pronostico_v3.tar` (sin publicar en internet) | Hecho |
-| R28 | Imagen con usuario sin privilegios y chequeo de salud | Hecho |
-| R25 | Hostear el sistema | Pendiente. Fase siguiente |
-| R26 | Exportar resultados (CSV o PDF) | Fuera de alcance v1. Falta confirmar con DELA |
-
-## D. Pendientes de DELA
-
-- Enviar el archivo real de ventas (R2, R23).
-- Confirmar que un mes vacío es dato faltante y no cero (R7).
-- Confirmar el umbral del 20 % (R13).
-- Validar las acciones, plazos y meta de promoción (R19, R20, R21).
-- Confirmar si necesitan exportación (R26).
+- Entregar los registros reales de producción de las 5 líneas.
+- Confirmar los meses sin producción (cero confirmado) frente a los meses sin registro.

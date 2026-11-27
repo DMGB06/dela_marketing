@@ -1,6 +1,6 @@
 services:
   dela:
-    image: dela-pronostico:v3
+    image: dela-pronostico:v4
     build: .
     container_name: dela
     ports:
