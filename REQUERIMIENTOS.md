@@ -1,6 +1,6 @@
 # Requerimientos del sistema según la tesis final
 
-Fuente: `Marketing_DELA_final.docx` ("Pronóstico de la producción de lácteos para la planificación de marketing en DELA Cañete 2026"). Este archivo manda sobre `MVP_Sistema_DELA_v2.docx`, que quedó desactualizado.
+Fuente: `Marketing_DELA_final.docx` ("Pronóstico de la producción de lácteos para la planificación de marketing en DELA Cañete 2026"). El documento está en el repositorio.
 
 Estado: **Hecho** = está en el código y probado. **Pendiente** = falta un dato o una decisión de DELA. **Fuera del sistema** = parte del documento o del trabajo de campo.
 
